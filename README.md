@@ -122,6 +122,12 @@ That keeps visual submission ordered behind simulation or layout work without
 introducing blocking coordination on the CPU.
 
 ## Effects
+
+`getParticleEffect(name)` and `getParticleEffectWorkerManifest(name)` both
+default to `fire` when the name is omitted or `undefined`. An unlisted name,
+including an inherited property such as `constructor`, throws an error that
+lists the available effects.
+
 - `fire` (default, torch-style flame + smoke)
 - `sparks` (burst scatter)
 - `text` (numeric overlay particles)
