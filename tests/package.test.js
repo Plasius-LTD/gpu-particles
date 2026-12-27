@@ -131,11 +131,28 @@ test("fire prelude WGSL includes shared structs", () => {
   assert.ok(firePrelude.includes("struct EffectParams"));
 });
 
-test("lookup APIs reject unknown effect and job names", async () => {
-  assert.throws(
-    () => getParticleEffect("unknown-effect"),
-    /Unknown particle effect/
-  );
+for (const [lookup, catalog] of [
+  [getParticleEffect, particleEffects],
+  [getParticleEffectWorkerManifest, particleWorkerManifests],
+]) {
+  test(`${lookup.name} preserves the default and every catalog entry`, () => {
+    assert.equal(lookup(), catalog.fire);
+    assert.equal(lookup(undefined), catalog.fire);
+    for (const name of particleEffectNames) {
+      assert.equal(lookup(name), catalog[name]);
+    }
+  });
+
+  for (const name of ["unknown-effect", "", "constructor", "toString", "__proto__"]) {
+    test(`${lookup.name} rejects "${name}" with the available effects`, () => {
+      assert.throws(() => lookup(name), {
+        message: `Unknown particle effect "${name}". Available: fire, sparks, text, rain, snow, firework.`,
+      });
+    });
+  }
+}
+
+test("job lookup rejects unknown job names", async () => {
   await assert.rejects(
     () => loadParticleEffectJobWgsl("fire", "unknown-job"),
     /Unknown job/

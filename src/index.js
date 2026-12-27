@@ -700,13 +700,21 @@ function getEffectJob(effect, key) {
   return job;
 }
 
-export function getParticleEffect(name = defaultParticleEffect) {
-  const effect = particleEffects[name];
-  if (!effect) {
+// Index the frozen catalogs once so each lookup reads only an own entry.
+const effectsByName = new Map(Object.entries(particleEffects));
+
+function lookupParticleEffect(index, name) {
+  const key = String(name);
+  const entry = index.get(key);
+  if (!entry) {
     const available = particleEffectNames.join(", ");
-    throw new Error(`Unknown particle effect "${name}". Available: ${available}.`);
+    throw new Error(`Unknown particle effect "${key}". Available: ${available}.`);
   }
-  return effect;
+  return entry;
+}
+
+export function getParticleEffect(name = defaultParticleEffect) {
+  return lookupParticleEffect(effectsByName, name);
 }
 
 function buildWorkerManifestJob(effectName, job) {
@@ -782,15 +790,12 @@ export const particleWorkerManifests = Object.freeze(
   )
 );
 
+const manifestsByName = new Map(Object.entries(particleWorkerManifests));
+
 export function getParticleEffectWorkerManifest(
   name = defaultParticleEffect
 ) {
-  const manifest = particleWorkerManifests[name];
-  if (!manifest) {
-    const available = particleEffectNames.join(", ");
-    throw new Error(`Unknown particle effect "${name}". Available: ${available}.`);
-  }
-  return manifest;
+  return lookupParticleEffect(manifestsByName, name);
 }
 
 function resolveParticleStageRole(job) {
